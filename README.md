@@ -17,7 +17,7 @@ Jogo da memória educativo de Umbanda desenvolvido para o **Templo de Umbanda Pa
 - **Efeitos sonoros em MP3** (com botão de som/mudo salvo no navegador):
   - `virar_carta.mp3`: som sutil de carta virando.
   - `erro.mp3`: dois tons amadeirados suaves para par diferente.
-  - `axe_comemoracao.mp3`: mix masterizado de coro de 6 vozes proclamando *"Axé!"* com palmas de grupo ao encontrar um par.
+  - `axe_comemoracao.mp3`: mix masterizado a partir das duas vozes de `sfx/audios/axe.mp3` (`axe_voz1.mp3` e `axe_voz2.mp3`) proclamando *"Axé!"* com nitidez em estéreo e palmas quentes de grupo logo em seguida.
   - `vitoria.mp3`: fanfarra acolhedora de agogô e sinos ao concluir a partida.
 - **Sistema de pontuação e Ranking Top 10**:
   - **Acerto**: `+100` pontos + bônus de sequência (`+25 × (sequência - 1)`, até `+125`).
@@ -25,8 +25,11 @@ Jogo da memória educativo de Umbanda desenvolvido para o **Templo de Umbanda Pa
   - **Bônus ao finalizar**: bônus de eficiência (baseado em `pares / jogadas`) e bônus de tempo (comparado ao tempo-alvo `pares × 12 s`).
   - Ranking separado em abas (**Fácil / Médio / Difícil**, Top 10 cada), ordenado por maior pontuação, menor tempo e menos jogadas. O nome/apelido é solicitado ao finalizar a partida (com o último nome lembrado localmente).
   - Persistência global via **Netlify Functions + Netlify Blobs** (`/api/ranking`), com *fallback* automático para `localStorage` ao rodar fora da Netlify.
+- **Versão mobile dedicada e acessibilidade**:
+  - Fundo vertical próprio para celulares (`fundo_mobile.jpeg` / `fundo_mobile.webp`) com enquadramento adaptado para telas retrato e grade ajustada para exibir o modo Fácil em `3×4` dentro de uma única tela.
+  - **Popup empilhado de acessibilidade (mobile)**: ao clicar em cada carta no celular, um card de alto contraste sobe na parte inferior da tela exibindo o nome e a linha da carta por **3 segundos**. Novas aberturas sobem à frente enquanto os cards anteriores descem atrás em pilha e somem em ordem, acompanhando o ritmo do jogador sem bloquear os toques no tabuleiro.
 - **Identidade visual e proteção básica**:
-  - Cenário de altar em linho com título estilizado recortado e sombreado no topo, marcas d'água do templo (selo no canto inferior direito e marca sutil central **atrás** das cartas), bloqueio de clique direito/arraste nas artes e link clicável para o Instagram [`@templodepaibenedito_`](https://www.instagram.com/templodepaibenedito_/).
+  - Cenário de altar em linho com título estilizado recortado e sombreado no topo, marcas d'água do templo ampliadas e legíveis tanto no desktop quanto no mobile (selo circular de `640×640` WebP no canto inferior direito + marca central suave **atrás** das cartas), bloqueio de clique direito/arraste nas artes e link clicável para o Instagram [`@templodepaibenedito_`](https://www.instagram.com/templodepaibenedito_/).
   - Layout responsivo para desktop, tablet e celular.
 
 ## Tecnologias utilizadas
@@ -53,24 +56,27 @@ Jogo da memória educativo de Umbanda desenvolvido para o **Templo de Umbanda Pa
 │   ├── cards/                    # 23 cartas ilustradas (sem plaquinha/numeração)
 │   ├── cartas_bkp/               # Backups originais das 23 cartas
 │   ├── exemplo de layout.jpeg    # Referência visual da tela montada
-│   ├── fundo.jpeg                # Fundo de altar em linho
+│   ├── fundo.jpeg                # Fundo de altar em linho (desktop)
+│   ├── fundo_mobile.jpeg         # Fundo de altar vertical dedicado (mobile)
 │   ├── logo.jpeg                 # Logo do templo
 │   ├── marca_dagua_branco.png    # Marca d'água branca
 │   ├── marca_dagua_preto.png     # Marca d'água preta (usada no selo e fundo)
 │   ├── titulo_estilizado.png     # Título estilizado original
 │   └── verso_das_cartas.jpeg     # Arte do verso das cartas
 ├── sfx/                          # Áudios originais e finais em MP3
-│   ├── audios/                   # Gravações base de voz (axe1.mp3, axe2.mp3)
+│   ├── audios/                   # Gravações base e recortes (axe.mp3, axe_voz1.mp3, axe_voz2.mp3, axe1.mp3, axe2.mp3)
 │   ├── axe_comemoracao.mp3       # Mix masterizado "Axé!" + palmas
 │   ├── virar_carta.mp3           # Efeito de virar carta
 │   ├── erro.mp3                  # Efeito de erro suave
 │   └── vitoria.mp3               # Fanfarra de vitória
 ├── public/
-│   └── assets/                   # Assets otimizados (~3,05 MB) servidos pelo Vite
+│   └── assets/                   # Assets otimizados (~3,52 MB) servidos pelo Vite
 │       ├── cards/                # 23 WebP (540×720), incl. iansa_oya.webp
 │       └── sfx/                  # Cópias dos 4 MP3 finais
 └── src/
     ├── main.js                   # Orquestração da UI, animações 3D e modais
+    ├── components/
+    │   └── cardNameStack.js      # Pilha animada de popups de 3s (acessibilidade mobile)
     ├── data/
     │   └── cards.js              # Dificuldades e textos educativos das 23 cartas
     ├── game/
@@ -79,7 +85,8 @@ Jogo da memória educativo de Umbanda desenvolvido para o **Templo de Umbanda Pa
     │   ├── audio.js              # Reprodução de SFX e toggle de mudo
     │   └── ranking.js            # Cliente /api/ranking + fallback localStorage
     └── styles/
-        └── main.css              # Estilos responsivos, modais e animações 3D
+        ├── main.css              # Estilos responsivos (desktop/mobile), modais e 3D
+        └── cardNameStack.css     # Estilos da pilha inferior de nomes no mobile
 ```
 
 ## Como executar localmente

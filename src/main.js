@@ -1,10 +1,17 @@
 import "./styles/main.css";
+import "./styles/cardNameStack.css";
 import { DIFFICULTIES } from "./data/cards.js";
+import { createCardNameStack } from "./components/cardNameStack.js";
 import { createGameEngine, formatTime } from "./game/engine.js";
 import { createAudioService } from "./services/audio.js";
 import { fetchRankings, getSavedPlayerName, submitScore } from "./services/ranking.js";
 
 const audio = createAudioService();
+const cardNameStack = createCardNameStack(document.getElementById("card-name-stack"), {
+  durationMs: 3000,
+  maxVisible: 4,
+  mobileMaxWidth: 768,
+});
 
 const els = {
   board: document.getElementById("board"),
@@ -150,18 +157,33 @@ function layoutBoard(difficultyId) {
   let scrollMode = false;
 
   if (vw <= 680) {
-    scrollMode = true;
     gap = difficultyId === "dificil" ? 6 : 8;
     cols = difficultyId === "facil" ? 3 : 4;
     const total = DIFFICULTIES[difficultyId].totalCards;
     rows = Math.ceil(total / cols);
-    maxSafeW = Math.min(availW, 460);
-    const cardW = Math.max(58, Math.floor((maxSafeW - gap * (cols - 1)) / cols));
+
+    const cs = getComputedStyle(els.boardStage);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const innerW = Math.max(240, els.boardStage.clientWidth - padX - 4);
+    maxSafeW = Math.min(innerW, 440);
+
+    let cardW = Math.floor((maxSafeW - gap * (cols - 1)) / cols);
+    if (difficultyId === "facil") {
+      // No Fácil mobile, garante que todas as 4 fileiras + HUD + selo caibam na altura da tela
+      const topH = document.querySelector(".top-bar")?.getBoundingClientRect().height || 132;
+      const bottomH = document.querySelector(".bottom-bar")?.getBoundingClientRect().height || 205;
+      const innerH = Math.max(260, window.innerHeight - topH - bottomH - padY - 10);
+      const maxWByHeight = Math.floor(((innerH - gap * (rows - 1)) / rows) * 0.75);
+      cardW = Math.min(cardW, maxWByHeight);
+    }
+    cardW = Math.max(58, cardW);
     const cardH = Math.round(cardW * (4 / 3));
+    const exactBoardW = cols * cardW + (cols - 1) * gap + 2;
     els.board.style.setProperty("--card-w", `${cardW}px`);
     els.board.style.setProperty("--card-h", `${cardH}px`);
     els.board.style.setProperty("--card-gap", `${gap}px`);
-    els.board.style.setProperty("--board-max-w", `${cols * cardW + (cols - 1) * gap}px`);
+    els.board.style.setProperty("--board-max-w", `${exactBoardW}px`);
     return;
   }
 
@@ -285,6 +307,7 @@ function closeModal(modalEl) {
 function openDifficultyModal() {
   clearPendingTimers();
   stopHudTimer();
+  cardNameStack.clear();
   closeModal(els.modalEdu);
   closeModal(els.modalVictory);
   closeModal(els.modalRanking);
@@ -295,6 +318,7 @@ function openDifficultyModal() {
 function startGame(difficultyId) {
   audio.unlock();
   clearPendingTimers();
+  cardNameStack.clear();
   pendingFinalVictory = false;
   scoreSavedForRun = false;
   lastSavedEntryId = null;
@@ -314,6 +338,7 @@ function startGame(difficultyId) {
 }
 
 function openEducationalModal(result) {
+  cardNameStack.clear();
   const { card, pointsEarned, streak, streakBonus } = result;
   els.eduImage.src = card.image;
   els.eduImage.alt = card.name;
@@ -479,6 +504,7 @@ function handleCardClick(index) {
     cardEl.classList.remove("is-returning");
     cardEl.classList.add("is-flipped");
     cardEl.setAttribute("aria-label", slot.card.name);
+    cardNameStack.push(slot.card);
   }
 
   if (res.type === "first") {

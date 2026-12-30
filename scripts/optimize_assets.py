@@ -66,9 +66,10 @@ def main() -> None:
 
     total = 0
     total += save_webp(IMG_DIR / "fundo.jpeg", OUT_DIR / "fundo.webp", (1920, 1080), quality=84)
+    total += save_webp(IMG_DIR / "fundo_mobile.jpeg", OUT_DIR / "fundo_mobile.webp", (1080, 1920), quality=84)
     total += save_trimmed_title_webp(IMG_DIR / "titulo_estilizado.png", OUT_DIR / "titulo_estilizado.webp")
     total += save_webp(IMG_DIR / "verso_das_cartas.jpeg", OUT_DIR / "verso_das_cartas.webp", (540, 720), quality=84)
-    total += save_webp(IMG_DIR / "marca_dagua_preto.png", OUT_DIR / "marca_dagua_preto.webp", (512, 512), quality=88)
+    total += save_webp(IMG_DIR / "marca_dagua_preto.png", OUT_DIR / "marca_dagua_preto.webp", (640, 640), quality=92)
     total += save_webp(IMG_DIR / "logo.jpeg", OUT_DIR / "logo.webp", (256, 256), quality=86)
 
     card_files = sorted(CARDS_SRC.glob("*.jpeg"))
@@ -85,7 +86,7 @@ def main() -> None:
         shutil.copy2(src, dst)
         total += dst.stat().st_size
 
-    print(f"Optimized {len(card_files)} cards + 5 UI images + {len(SFX_FILES)} SFX into {OUT_DIR}")
+    print(f"Optimized {len(card_files)} cards + 6 UI images + {len(SFX_FILES)} SFX into {OUT_DIR}")
     print(f"Total public/assets size: {total / (1024 * 1024):.2f} MB")
 
 
